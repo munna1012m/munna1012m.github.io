@@ -198,7 +198,7 @@ h2{display:inline-block;border-bottom:4px solid #ffd43b;line-height:1.9}
 
 <script>
 var SAVED="محفوظ سوال",PPWA="https://wa.me/923703350611?text=";
-function sget(){try{return JSON.parse(localStorage.getItem("pp_saved"))||{}}catch(e){return {}}}
+function sget(){return jget("pp_saved")}
 function shareBtn(host,text){var b=el("button","chip","رزلٹ شیئر کریں");b.onclick=function(){var t=text+"\n"+location.origin;if(navigator.share)navigator.share({text:t}).catch(function(){});else open("https://wa.me/?text="+encodeURIComponent(t))};host.appendChild(document.createElement("br"));host.appendChild(b)}
 var NOTES={"تعزیراتِ پاکستان":[["300","Qatl-e-amd: causing death with intent to kill, or to cause bodily injury likely to cause death, or by an act known to be so imminently dangerous that it must in all probability cause death.","قتلِ عمد: مارنے یا جان لیوا چوٹ کے ارادے سے، یا ایسا انتہائی خطرناک کام جان بوجھ کر کر کے جس سے موت تقریباً یقینی ہو، کسی کی موت کا سبب بننا۔"],["378","Theft: dishonestly moving movable property out of a person’s possession without consent.","چوری: بددیانتی سے، اجازت کے بغیر، کسی کے قبضے سے منقولہ مال ہٹانا۔"],["391","Dacoity: robbery committed or attempted jointly by five or more persons, counting those present and aiding.","ڈکیتی: پانچ یا زیادہ افراد کا مل کر رابری کرنا یا اس کی کوشش، موقع پر مدد کرنے والے بھی گنتی میں شامل ہیں۔"]],
 "ضابطہ فوجداری":[["154","Information about a cognizable offence is reduced to writing and entered in the prescribed book (FIR).","قابلِ دست اندازی جرم کی اطلاع لکھ کر مقررہ رجسٹر میں درج کی جاتی ہے (ایف آئی آر)۔"],["161","A police officer investigating a case may examine persons acquainted with the facts.","تفتیشی افسر واقعے سے واقف لوگوں سے پوچھ گچھ کر سکتا ہے۔"]],
@@ -207,7 +207,7 @@ var NOTES={"تعزیراتِ پاکستان":[["300","Qatl-e-amd: causing death 
 "پولیس آرڈر و رولز":[["آرٹیکل 3","Police Order: officers must behave with decorum and courtesy towards the public.","پولیس افسر عوام سے وقار اور شائستگی سے پیش آئے۔"],["رول 22.48","Police Rules: the daily diary (Register II) is kept at the police station.","تھانے میں روزنامچہ (رجسٹر نمبر 2) رکھا جاتا ہے۔"],["رول 24.5","Police Rules: the First Information Report register is kept at the police station.","تھانے میں ایف آئی آر کا رجسٹر رکھا جاتا ہے۔"]]};
 function secNo(x){var t=x[1]+" "+((x.tr&&x.tr[0])||""),m=t.match(/(دفعہ|آرٹیکل|رول|Section|Article|Rule)\s*([0-9]+(\.[0-9]+)?(-?[A-Z])?)/i);if(m)return m[2];var a=String(x[2][x[3]]);return /دفعہ|آرٹیکل|section|article/i.test(t)&&/^[0-9.]+(-?[A-Z])?$/.test(a)?a:""}
 function extras(w,ans,x){if(NOTES[x[0]]){var n=secNo(x);if(n){var h=NOTES[x[0]].filter(function(r){return r[0].replace(/[^0-9.]/g,"")===n})[0];ans.appendChild(el("div","",(x[0]==="قانونِ شہادت"?"آرٹیکل ":x[0]==="پولیس آرڈر و رولز"?"آرٹیکل / رول ":"دفعہ ")+n+(h?": "+h[2]:"")))}if(x[4]){var d=el("div","",x[4]);d.dir="auto";ans.appendChild(d)}}
-var s=el("button","chip",sget()[x[1]]?"★ محفوظ":"☆ محفوظ کریں");s.onclick=function(){var o=sget();if(o[x[1]])delete o[x[1]];else o[x[1]]=1;try{localStorage.setItem("pp_saved",JSON.stringify(o))}catch(e){}s.textContent=o[x[1]]?"★ محفوظ":"☆ محفوظ کریں"};
+var s=el("button","chip",sget()[x[1]]?"★ محفوظ":"☆ محفوظ کریں");s.onclick=function(){var o=sget();if(o[x[1]])delete o[x[1]];else o[x[1]]=1;try{localStorage.setItem("pp_saved_"+USER,JSON.stringify(o))}catch(e){}s.textContent=o[x[1]]?"★ محفوظ":"☆ محفوظ کریں"};
 var r=el("a","chip","غلطی بتائیں");r.target="_blank";r.href=PPWA+encodeURIComponent("سوال میں غلطی: "+x[1]);w.appendChild(s);w.appendChild(r)}
 </script>
 <script>
@@ -867,29 +867,35 @@ var SUBJ=["سب مضامین","کرنٹ افیئرز","مطالعۂ پاکستا
 var COL=["#5b2be0","#0b8a5f","#d9480f","#c2255c","#1971c2","#9c36b5","#0c8599","#b35c00","#7048e8","#2b8a3e","#a61e4d","#0b7285","#e8590c","#5f3dc4","#8a1c1c","#1b4f72","#6e4500","#145a32","#0b3d91"];var cur=SUBJ[0],list=[],wrong=[],i=0,right=0,done=0,locked=false;
 var $=function(id){return document.getElementById(id)};
 function shuffle(a){for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
-var MIX=SUBJ[0],TEST="ٹیسٹ سیریز",pg=0;
+var MIX=SUBJ[0],TEST="ٹیسٹ سیریز",DUE="آج کی دہرائی",pg=0,OWNER=false;
+try{if(location.hash==="#malik7391")localStorage.setItem("pp_owner","1");OWNER=localStorage.getItem("pp_owner")==="1"}catch(e){}
+function jget(k){try{return JSON.parse(localStorage.getItem(k+"_"+USER))||{}}catch(e){return {}}}
+function jset(k,v){try{localStorage.setItem(k+"_"+USER,JSON.stringify(v))}catch(e){}}
+function stat(sub,ok){var t=jget("pp_stat"),r=t[sub]||[0,0];r[ok?0:1]++;t[sub]=r;jset("pp_stat",t);if(window.perf)perf()}
+/* غلط سوال 1، 3 اور 7 دن بعد دوبارہ */
+function srs(q,bad){var d=jget("pp_due"),r=d[q],now=Date.now();if(bad)d[q]={s:0,t:now+864e5};else if(r&&now>=r.t){r.s++;if(r.s>2)delete d[q];else r.t=now+[1,3,7][r.s]*864e5}jset("pp_due",d)}
 function el(tag,cls,txt){var d=document.createElement(tag);if(cls)d.className=cls;if(txt!==undefined)d.textContent=txt;d.dir="auto";return d}
 var WR="میرے غلط سوال",USER="";
 try{USER=localStorage.getItem("pp_user")||""}catch(e){}
 function wget(){try{return JSON.parse(localStorage.getItem("pp_wrong_"+USER))||{}}catch(e){return WM}}
 var WM={};
-function wset(k,bad){var w=wget();if(bad)w[k]=1;else delete w[k];WM=w;try{localStorage.setItem("pp_wrong_"+USER,JSON.stringify(w))}catch(e){}}
+function wset(k,bad){srs(k,bad);var w=wget();if(bad)w[k]=1;else delete w[k];WM=w;try{localStorage.setItem("pp_wrong_"+USER,JSON.stringify(w))}catch(e){}}
 function reg(){var box=$("reg");box.innerHTML="";
  if(USER){box.appendChild(el("span","","خوش آمدید، "+USER+" "));var o=el("button","chip","نام بدلیں");o.onclick=function(){setUser("")};box.appendChild(o);return}
  var i=document.createElement("input");i.placeholder="اپنا نام لکھیں";i.maxLength=30;i.style.cssText="font:inherit;padding:4px 10px;border-radius:10px;border:1px solid #8886;margin-left:8px";
  var b=el("button","chip","رجسٹر کریں");b.onclick=function(){var n=i.value.trim();if(n)setUser(n)};box.appendChild(i);box.appendChild(b)}
 function setUser(n){USER=n;WM={};try{localStorage.setItem("pp_user",n)}catch(e){}reg();start()}
-function chips(){var h=$("chips");h.innerHTML="";[MIX,TEST,WR,SAVED].concat(SUBJ.slice(1)).forEach(function(s){var b=el("button","chip",s===MIX?"ملے جلے سوالات":s);b.style.setProperty("--c",COL[SUBJ.indexOf(s)]||"#c92a2a");b.setAttribute("aria-pressed",s===cur);b.onclick=function(){cur=s;chips();start()};h.appendChild(b)})}
+function chips(){var h=$("chips");h.innerHTML="";[MIX,TEST,WR,DUE,SAVED].concat(SUBJ.slice(1)).forEach(function(s){var b=el("button","chip",s===MIX?"ملے جلے سوالات":s);b.style.setProperty("--c",COL[SUBJ.indexOf(s)]||"#c92a2a");b.setAttribute("aria-pressed",s===cur);b.onclick=function(){cur=s;chips();start()};h.appendChild(b)})}
 function pick(){var u=[],seen={};shuffle(BANK.slice()).forEach(function(x){if(!seen[x[0]]){seen[x[0]]=1;u.push(x)}});
  var rest=shuffle(BANK.filter(function(x){return u.indexOf(x)<0}));return shuffle(u.concat(rest).slice(0,20))}
-function start(){pg=0;list=cur===SAVED?BANK.filter(function(x){return sget()[x[1]]}):cur===WR?shuffle(BANK.filter(function(x){return wget()[x[1]]})):cur===TEST?pick():shuffle(BANK.filter(function(x){return cur===MIX||x[0]===cur}));show()}
+function start(){pg=0;list=cur===DUE?BANK.filter(function(x){var r=jget("pp_due")[x[1]];return r&&Date.now()>=r.t}):cur===SAVED?BANK.filter(function(x){return sget()[x[1]]}):cur===WR?shuffle(BANK.filter(function(x){return wget()[x[1]]})):cur===TEST?pick():shuffle(BANK.filter(function(x){return cur===MIX||x[0]===cur}));show()}
 function fill(node,a,b){if(b){two(node,a,b)}else node.textContent=a}
 function show(){
   var T=cur===TEST||cur===WR,miss=[],skip=0;
  var box=$("opts"),n=$("next");box.innerHTML="";$("q").textContent="";$("exp").hidden=true;$("review").innerHTML="";n.hidden=true;
  var size=cur===MIX?25:T?20:10,part=list.slice(pg*size,pg*size+size),picks=[],checks=[],right=0,done=0,over=false;
-  if(!list.length){$("count").textContent=cur===SAVED?"ابھی کوئی محفوظ سوال نہیں۔":"ابھی کوئی غلط سوال نہیں۔";$("score").textContent="";return}
- $("count").textContent=T?"ٹیسٹ: "+part.length+" سوال":"صفحہ "+(pg+1)+" از "+Math.ceil(list.length/size)+" (کل "+list.length+" سوال)";
+  if(!list.length){$("count").textContent=cur===DUE?"آج دہرانے کے لیے کوئی سوال نہیں۔":cur===SAVED?"ابھی کوئی محفوظ سوال نہیں۔":"ابھی کوئی غلط سوال نہیں۔";$("score").textContent="";return}
+ $("count").textContent=T?"ٹیسٹ: "+part.length+" سوال":"صفحہ "+(pg+1)+(OWNER?" از "+Math.ceil(list.length/size)+" (اس حصے میں "+list.length+" • ویب سائٹ میں کل "+BANK.length+" سوال)":"");
  $("score").textContent="";
  part.forEach(function(x,q){
   var w=el("div");w.style.cssText="padding:14px 0;border-bottom:2px solid #8883";
@@ -898,7 +904,7 @@ function show(){
   var o=shuffle(x[2].map(function(t,k){return{t:t,c:k===x[3],u:x.tr&&x.tr[k+1]}})),bs=[];
   var good=o.filter(function(p){return p.c})[0];
   var ans=el("div","exp");fill(ans,"صحیح جواب ("+"ABCD".charAt(o.indexOf(good))+"): "+good.t,good.u);ans.hidden=true;
-  function mark(){bs.forEach(function(b,k){b.disabled=true;if(o[k].c)b.classList.add("ok");else if(picks[q]===k)b.classList.add("bad")});ans.hidden=false;if(picks[q]!==undefined)wset(x[1],!o[picks[q]].c)}
+  function mark(){bs.forEach(function(b,k){b.disabled=true;if(o[k].c)b.classList.add("ok");else if(picks[q]===k)b.classList.add("bad")});ans.hidden=false;if(picks[q]!==undefined){wset(x[1],!o[picks[q]].c);stat(x[0],o[picks[q]].c)}}
   o.forEach(function(p,k){var b=el("button","opt");fill(b,p.t,p.u);var lt=el("span","","ABCD".charAt(k));lt.dir="ltr";lt.className="lt";b.insertBefore(lt,b.firstChild);b.style.marginTop="8px";bs.push(b);w.appendChild(b);
    b.onclick=function(){if(over)return;picks[q]=k;
     if(T){bs.forEach(function(c,j){c.style.outline=j===k?"3px solid #5b2be0":"none"})}
@@ -991,21 +997,40 @@ mk("h3","",free?"مفت موک ٹیسٹ (20 سوال)":"موک ٹیسٹ (100 ن�
 mk("p","",free?"12 منٹ • قانون 13، کمپیوٹر 3، دیگر 4 • کٹوتی 0.25 • پاس: 12":"60 منٹ • قانون 65، کمپیوٹر 15، دیگر 20 • ہر غلط جواب پر 0.25 کٹوتی • پاس: 60 نمبر۔ پاس ہونے پر آپ کی Pro مدت میں 15 دن کا اضافہ ہوگا۔");
 var go=mk("button","next","ٹیسٹ شروع کریں");
 go.onclick=function(){
+ if(!USER){alert("پہلے اوپر اپنا نام لکھ کر رجسٹر کریں۔");return}
+ document.body.classList.add("exam-on");box.classList.add("exam-box");var who=USER;
  var law=["تعزیراتِ پاکستان","ضابطہ فوجداری","قانونِ شہادت","لوکل اینڈ اسپیشل لاز","پولیس آرڈر و رولز"];
  function take(f,n){return shuffle(BANK.filter(f)).slice(0,n)}
  var Q=take(function(x){return law.indexOf(x[0])>=0},free?13:65).concat(take(function(x){return x[0]==="کمپیوٹر"},free?3:15),take(function(x){return law.indexOf(x[0])<0&&x[0]!=="کمپیوٹر"},free?4:20));
  box.textContent="";var time=mk("div","card");time.id=id+"t";var end=Date.now()+(free?72e4:36e5),over=false,rows=[];
  Q.forEach(function(x,n){var card=mk("div","card"),h=document.createElement("div");h.className="q";fill(h,x[1],x.tr&&x.tr[0]);card.append((n+1)+".",h);
-  var r={pick:null,b:[]};rows.push(r);
+  var r={pick:null,b:[],s:x[0]};rows.push(r);
   shuffle(x[2].map(function(t,k){return{t:t,c:k===x[3],u:x.tr&&x.tr[k+1]}})).forEach(function(o){var b=document.createElement("button");b.className="opt";b.style.cssText="display:block;width:100%;margin:6px 0";fill(b,o.t,o.u);r.b.push([b,o.c]);
    b.onclick=function(){if(over)return;r.pick=o.c;r.b.forEach(function(p){p[0].classList.toggle("sel",p[0]===b)})};card.appendChild(b)})});
  var done=mk("button","next","ٹیسٹ جمع کریں"),res=mk("div","card");res.hidden=true;
- function finish(){if(over)return;over=true;clearInterval(iv);done.hidden=true;var c=0,w=0;
+ function finish(){if(over)return;document.body.classList.remove("exam-on");over=true;clearInterval(iv);done.hidden=true;var c=0,w=0;
   rows.forEach(function(r){if(r.pick===true)c++;else if(r.pick===false)w++;r.b.forEach(function(p){var s=p[0].classList.contains("sel");p[0].classList.remove("sel");if(p[1])p[0].classList.add("ok");else if(s)p[0].classList.add("bad")})});
-  var m=c-w*0.25;res.hidden=false;res.textContent="نمبر: "+m+" / "+Q.length+" • صحیح: "+c+" • غلط: "+w+(m>=(free?12:60)?" • مبارک! آپ پاس ہیں۔"+(free?"":" 15 دن اضافے کے لیے رزلٹ کا سکرین شاٹ WhatsApp کریں۔"):" • ابھی پاس نہیں۔");shareBtn(res,"PrepPak موک ٹیسٹ: "+m+" / "+Q.length);res.scrollIntoView()}
- done.onclick=finish;
+  var m=c-w*0.25;res.hidden=false;res.textContent="";var per={};
+   rows.forEach(function(r){var p=per[r.s]||(per[r.s]=[0,0,0]);p[2]++;if(r.pick===true){p[0]++;p[1]++;stat(r.s,true)}else if(r.pick===false){p[1]-=.25;stat(r.s,false)}});
+   sheet(res,who,free,per,m,Q.length,m>=(free?12:60));res.scrollIntoView()}
+ done.onclick=function(){var n=rows.filter(function(r){return r.pick===null}).length;if(confirm(n?n+" سوال باقی ہیں۔ پھر بھی جمع کریں؟":"ٹیسٹ جمع کریں؟"))finish()};
  function tick(){var l=Math.max(0,Math.round((end-Date.now())/1000));time.textContent="باقی وقت: "+Math.floor(l/60)+":"+("0"+l%60).slice(-2);if(!l)finish()}
  var iv=setInterval(tick,1000);tick()}}
+function sheet(host,name,free,per,total,max,pass){
+ var roll="PP-"+new Date().getFullYear()+"-"+String(Math.floor(1e5+Math.random()*9e5));
+ var rows=Object.keys(per).map(function(k){return [k,per[k][1]+" / "+per[k][2]]});
+ var c=document.createElement("canvas");c.width=800;c.height=420+rows.length*44;var g=c.getContext("2d");
+ g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.fillStyle="#3b1a99";g.fillRect(0,0,800,110);g.direction="rtl";g.textAlign="center";
+ g.fillStyle="#fff";g.font="bold 36px sans-serif";g.fillText("PrepPak — رزلٹ شیٹ",400,68);
+ g.fillStyle="#111";g.font="26px sans-serif";g.fillText("نام: "+name,400,160);g.fillText("رول نمبر: "+roll,400,200);
+ g.fillText((free?"مفت موک ٹیسٹ":"Pro موک ٹیسٹ")+" • "+new Date().toLocaleDateString("en-GB"),400,240);
+ rows.forEach(function(r,i){var y=295+i*44;g.textAlign="right";g.fillText(r[0],740,y);g.textAlign="left";g.direction="ltr";g.fillText(r[1],60,y);g.direction="rtl";g.fillStyle="#ddd";g.fillRect(60,y+12,680,1);g.fillStyle="#111"});
+ g.textAlign="center";g.font="bold 32px sans-serif";g.fillStyle=pass?"#0b7a4f":"#b02a1f";g.fillText("کل نمبر: "+total+" / "+max+" — "+(pass?"پاس":"فیل"),400,c.height-60);
+ var img=new Image();img.src=c.toDataURL("image/png");img.style.cssText="width:100%;border:1px solid #8886";img.alt="رزلٹ شیٹ: "+total+" / "+max;host.appendChild(img);
+ if(pass&&!free)host.appendChild(el("p","","15 دن اضافے کے لیے رزلٹ شیٹ WhatsApp کریں: 03703350611"));
+ var b=el("button","next","رزلٹ شیئر کریں");b.onclick=function(){c.toBlob(function(bl){var f=new File([bl],"PrepPak-result.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:"میرا PrepPak رزلٹ "+location.origin}).catch(function(){});
+  else{var a=document.createElement("a");a.href=img.src;a.download=f.name;a.click()}})};host.appendChild(b)}
 </script>
 <script>
 (function(){var c=document.getElementById("chips");function det(title,host){var d=document.createElement("details");d.className="card";var m=document.createElement("summary");m.textContent=title;d.appendChild(m);host.appendChild(d);return d}
@@ -1013,5 +1038,40 @@ var top=document.createElement("div");c.parentNode.insertBefore(top,c);var main=
 var f=det("📝 مفت موک ٹیسٹ (20 سوال)",top),h=document.createElement("div");f.appendChild(h);mock(h,true);
 var sc=document.getElementById("score"),sh=document.createElement("div");sc.parentNode.insertBefore(sh,sc.nextSibling);new MutationObserver(function(){sh.textContent="";if(sc.textContent)shareBtn(sh,"PrepPak "+sc.textContent)}).observe(sc,{childList:true})})();
 </script>
+<style>
+.hero{border:2px solid #5b2be0;border-radius:14px;padding:12px;margin:8px 0}
+.promo{background:#3b1a99;color:#fff;border-radius:12px;padding:12px;margin:8px 0}
+.promo button{font:inherit;font-weight:700;background:#ffd43b;color:#111;border:0;border-radius:8px;padding:6px 14px}
+.tool{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid #8886;margin:6px 0}
+body.exam-on header,body.exam-on footer,body.exam-on main>*:not(:has(.exam-box)):not(.exam-box),body.exam-on #probtn{display:none!important}
+</style>
+<script>(function(){
+var main=document.querySelector("main"),top=document.createElement("div");main.insertBefore(top,main.firstChild);
+function add(t,c,x,p){var e=el(t,c,x);(p||top).appendChild(e);return e}
+var h=add("div","hero");add("h3","","عمومی ہدایات",h);
+["پہلے اپنا نام لکھ کر رجسٹریشن کریں، آپ کا ریکارڈ الگ محفوظ ہوگا۔","ہماری توجہ PPSC کی ASI اور سب انسپکٹر پوسٹ پر ہے۔","سلیبس کے مطابق تیاری کا مواد۔","ریکارڈ اسی موبائل اور براؤزر میں محفوظ رہتا ہے۔"].forEach(function(t){add("div","","• "+t,h)});
+h.appendChild(document.getElementById("reg"));
+var pr=add("div","promo");add("div","","⭐ PrepPak Pro — خاص MCQs اور 100 نمبر کا موک ٹیسٹ، 500 روپے ماہانہ",pr);
+add("button","","Pro دیکھیں",pr).onclick=function(){document.getElementById("pro").hidden=false};
+var pf=add("div","card");window.perf=function(){pf.textContent="";var t=jget("pp_stat"),k=Object.keys(t);pf.hidden=!k.length;if(!k.length)return;
+ k.sort(function(a,b){return t[b][1]/(t[b][0]+t[b][1])-t[a][1]/(t[a][0]+t[a][1])});
+ if(t[k[0]][1])add("strong","","آپ کا سب سے کمزور مضمون: "+k[0],pf);
+ k.forEach(function(s){add("div","",s+": "+Math.round(t[s][0]*100/(t[s][0]+t[s][1]))+"% درست",pf)})};
+var q=add("input","tool");q.placeholder="🔍 سوال تلاش کریں";var out=add("div","");
+q.oninput=function(){out.textContent="";var v=q.value.trim().toLowerCase();if(v.length<3)return;
+ var f=BANK.filter(function(x){return (x[1]+" "+((x.tr&&x.tr[0])||"")).toLowerCase().indexOf(v)>=0}).slice(0,15);
+ if(!f.length)add("p","","کوئی سوال نہیں ملا۔",out);
+ f.forEach(function(x){var c=add("div","card","",out);add("div","q",x[1],c);add("div","","✅ "+x[2][x[3]],c)})};
+var fc=add("details","card");add("summary","","🃏 فلیش کارڈز",fc);var sel=add("select","tool","",fc);
+SUBJ.forEach(function(n){add("option","",n,sel)});var card=add("div","q","",fc),ansb=add("div","exp","",fc),cur2;
+function nx(){var p=BANK.filter(function(x){return sel.value===MIX||x[0]===sel.value});if(!p.length)return;cur2=p[Math.floor(Math.random()*p.length)];card.textContent=cur2[1];ansb.textContent="";ansb.hidden=true}
+add("button","chip","جواب دیکھیں",fc).onclick=function(){ansb.textContent=cur2[2][cur2[3]];ansb.hidden=false};
+add("button","chip","اگلا کارڈ",fc).onclick=nx;sel.onchange=nx;nx();
+var ip;addEventListener("beforeinstallprompt",function(e){e.preventDefault();ip=e});
+add("button","chip","📲 ہوم اسکرین پر لگائیں").onclick=function(){if(ip)ip.prompt();else alert("براؤزر کا مینیو (⋮ یا Share) کھولیں، پھر Add to Home screen دبائیں۔")};
+var w=document.getElementById("wa");w.textContent="ویب سائٹ شیئر کریں";
+w.onclick=function(e){if(navigator.share){e.preventDefault();navigator.share({title:"PrepPak",url:location.origin}).catch(function(){})}};
+var su=setUser;setUser=function(n){su(n);perf();nx()};perf();chips();start();
+})();</script>
 </body>
 </html>
